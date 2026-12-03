@@ -42,17 +42,17 @@ describe('link test', () => {
     expect(await checkPathExist(destFile)).toEqual(true)
   })
 
-  test('should throw a hlink error when file exits', async () => {
-    await fs.writeJSON(destFile, {})
-    try {
-      await link(sourceFile, destDir, sourceDir, destDir)
-    } catch (e) {
-      const error = e as HLinkError
-      expect(error).instanceOf(HLinkError)
-      expect(error.isHlinkError).toEqual(true)
-      expect(error.ignore).toEqual(true)
-      expect(error.code).toEqual(ErrorCode.FileExists)
-    }
+  test('should report an existing target without overwriting it', async () => {
+    await fs.writeJSON(destFile, { retained: true })
+    await expect(
+      link(sourceFile, destDir, sourceDir, destDir)
+    ).rejects.toMatchObject({
+      isHlinkError: true,
+      ignore: true,
+      code: ErrorCode.FileExists,
+    })
+    expect(await fs.readJSON(destFile)).toEqual({ retained: true })
+    expect(await fs.readJSON(sourceFile)).toEqual({})
   })
 
   test('should throw a hlink error when cross link', async () => {
