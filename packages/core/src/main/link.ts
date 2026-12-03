@@ -8,6 +8,7 @@ const errorSuggestion: Record<string, ErrorCode> = {
   'Invalid cross-device link': ErrorCode.CrossDeviceLink,
   'Operation not permitted': ErrorCode.NotPermitted,
   'File exists': ErrorCode.FileExists,
+  'Already exists': ErrorCode.FileExists,
 }
 const knownError = Object.keys(errorSuggestion) as Array<
   keyof typeof errorSuggestion
