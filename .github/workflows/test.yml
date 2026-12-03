@@ -10,6 +10,7 @@ on:
       - feat/*
       - fix/*
       - dev/*
+      - codex/**
   pull_request:
     branches:
       - master
