@@ -1,6 +1,8 @@
 import path from 'node:path'
 import micromatch from 'micromatch'
 import { IHlink } from '../IHlink.js'
+import compileJavCatalog from './javCatalog.js'
+import { hlinkHomeDir } from './paths.js'
 
 const presets: Record<string, string> = {
   jav: '(?:^|[^a-z0-9])(?:FC2[-_ ]?(?:PPV[-_ ]?)?\\d{5,8}|(?!(?:IMG|DSC|DSCF|DSCN|PHOTO|ISHOT|VIDEO|CLIP|SCREEN|PXL|DJI)[-_])[a-z]{2,8}[-_]\\d{3,6})(?=$|[^a-z0-9])',
@@ -11,7 +13,10 @@ const presets: Record<string, string> = {
 }
 
 function compileRule(rule: IHlink.FileRule) {
-  if (!rule || !['keyword', 'regex', 'glob', 'preset'].includes(rule.type)) {
+  if (
+    !rule ||
+    !['keyword', 'regex', 'glob', 'preset', 'javCatalog'].includes(rule.type)
+  ) {
     throw new Error('文件筛选规则类型无效')
   }
   if (
@@ -20,6 +25,12 @@ function compileRule(rule: IHlink.FileRule) {
     rule.values.some((value) => typeof value !== 'string' || !value.trim())
   ) {
     throw new Error('文件筛选规则至少需要一个非空匹配值')
+  }
+  if (rule.type === 'javCatalog') {
+    if (rule.values.length !== 1 || rule.values[0] !== 'r18') {
+      throw new Error('离线番号库仅支持 r18')
+    }
+    return compileJavCatalog(path.join(hlinkHomeDir, 'jav-catalog.json'))
   }
   const target = rule.target || 'filename'
   if (!['filename', 'parent', 'relativePath'].includes(target)) {

@@ -1,6 +1,6 @@
 export namespace IHlink {
   export type FileRule = {
-    type: 'keyword' | 'regex' | 'glob' | 'preset'
+    type: 'keyword' | 'regex' | 'glob' | 'preset' | 'javCatalog'
     values: string[]
     target?: 'filename' | 'parent' | 'relativePath'
     caseSensitive?: boolean
